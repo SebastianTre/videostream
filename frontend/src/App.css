@@ -486,3 +486,167 @@
   object-fit: cover;
   display: block;
 }
+
+
+/* Horizontale Medienreihen */
+
+.media-row {
+  margin-top: 36px;
+  min-width: 0;
+}
+
+.media-row-title {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+
+.media-row-container {
+  position: relative;
+  min-width: 0;
+}
+
+.media-row-items {
+  display: flex;
+  gap: 18px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+
+  scrollbar-width: none;
+  padding: 4px 2px 12px;
+}
+
+.media-row-items::-webkit-scrollbar {
+  display: none;
+}
+
+.media-row-item {
+  flex: 0 0 220px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.media-row-arrow {
+  position: absolute;
+  top: 0;
+  bottom: 12px;
+  z-index: 2;
+
+  width: 48px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+
+  font-size: 38px;
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.media-row-arrow:hover {
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.media-row-arrow-left {
+  left: 0;
+}
+
+.media-row-arrow-right {
+  right: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+  .media-row-item {
+    flex-basis: 180px;
+  }
+
+  .media-row-arrow {
+    display: none;
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  .media-row {
+    margin-top: 28px;
+  }
+
+  .media-row-title {
+    font-size: 1.15rem;
+  }
+
+  .media-row-items {
+    gap: 12px;
+  }
+
+  .media-row-item {
+    flex-basis: 155px;
+  }
+
+}
+
+
+/* Streamingdienst-Startseite */
+
+.home-page {
+  width: 100%;
+}
+
+.home-heading {
+  margin-bottom: 32px;
+}
+
+.home-heading h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.home-heading p {
+  margin-top: 8px;
+  color: var(--color-text-secondary);
+}
+
+.home-loading {
+  padding: 30px 0;
+  color: var(--color-text-secondary);
+}
+
+/* Medienkarten auf der Startseite */
+
+.media-row-item .media-card-image {
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+}
+
+.media-row-item .media-card-title {
+  font-size: 0.95rem;
+}
+
+.media-row-item .media-card-details {
+  font-size: 0.8rem;
+}
+
+.media-row-item .media-card:hover {
+  transform: scale(1.04);
+}
+
+@media (max-width: 480px) {
+
+  .home-heading h1 {
+    font-size: 1.6rem;
+  }
+
+}
+

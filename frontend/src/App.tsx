@@ -1,13 +1,17 @@
 
 import { useEffect, useState } from 'react'
+
 import {
-  getMediaItems,
-  getVideoStreamUrl
+  getMediaItems
 } from './services/mediaService'
+
 import type { MediaItem } from './types/media'
+
 import Header from './components/Header'
 import MediaGrid from './components/MediaGrid'
 import VideoPlayer from './components/VideoPlayer'
+import HomePage from './components/HomePage'
+
 import './App.css'
 
 type SortOption =
@@ -26,6 +30,7 @@ interface AppState {
 const STORAGE_KEY = 'videostream-app-state'
 
 function getInitialState(): AppState {
+
   const defaultState: AppState = {
     currentPath: '',
     selectedVideo: null,
@@ -34,6 +39,7 @@ function getInitialState(): AppState {
   }
 
   try {
+
     const savedState = localStorage.getItem(STORAGE_KEY)
 
     if (!savedState) {
@@ -50,6 +56,7 @@ function getInitialState(): AppState {
     ]
 
     return {
+
       currentPath:
         typeof parsed.currentPath === 'string'
           ? parsed.currentPath
@@ -75,7 +82,9 @@ function getInitialState(): AppState {
     }
 
   } catch {
+
     return defaultState
+
   }
 }
 
@@ -84,10 +93,12 @@ function App() {
   const [initialState] = useState(getInitialState)
 
   const [items, setItems] = useState<MediaItem[]>([])
+
   const [currentPath, setCurrentPath] =
     useState(initialState.currentPath)
 
   const [loading, setLoading] = useState(true)
+
   const [error, setError] = useState<string | null>(null)
 
   const [searchTerm, setSearchTerm] =
@@ -106,21 +117,28 @@ function App() {
     setError(null)
 
     try {
+
       const data = await getMediaItems(path)
 
       setItems(data)
       setCurrentPath(path)
 
     } catch {
+
       setError('Medien konnten nicht geladen werden.')
+
     } finally {
+
       setLoading(false)
+
     }
   }
 
   // Initialen Ordner laden
   useEffect(() => {
+
     void loadMedia(initialState.currentPath)
+
   }, [])
 
   // Anwendungszustand speichern
@@ -145,38 +163,66 @@ function App() {
     sortOption
   ])
 
+  // Ordner öffnen
   function openFolder(folder: MediaItem) {
+
     setSelectedVideo(null)
     setSearchTerm('')
+
     void loadMedia(folder.relativePath)
   }
 
+  // Zu einem bestimmten Pfad navigieren
   function navigateToPath(path: string) {
+
     setSelectedVideo(null)
     setSearchTerm('')
+
     void loadMedia(path)
   }
 
+  // Video öffnen
   function playVideo(video: MediaItem) {
+
     setSelectedVideo(video)
   }
 
+  // Video schließen
   function closeVideo() {
+
     setSelectedVideo(null)
   }
 
+  // Medien anklicken
+  function handleItemClick(item: MediaItem) {
+
+    if (item.directory) {
+
+      openFolder(item)
+
+    } else {
+
+      playVideo(item)
+
+    }
+  }
+
+  // Pfad für Breadcrumb aufteilen
   const pathParts = currentPath
     ? currentPath.split('/')
     : []
 
+  // Suche
   const filteredItems = items.filter(item =>
     item.name.toLowerCase().includes(
       searchTerm.toLowerCase()
     )
   )
 
+  // Sortierung
   const sortedItems = [...filteredItems].sort((a, b) => {
 
+    // Ordner immer zuerst
     if (a.directory !== b.directory) {
       return a.directory ? -1 : 1
     }
@@ -205,6 +251,7 @@ function App() {
   })
 
   return (
+
     <div className="app">
 
       <Header
@@ -214,95 +261,164 @@ function App() {
 
       <main className="content">
 
+        {/* Videoplayer */}
+
         {selectedVideo ? (
 
           <VideoPlayer
-              video={selectedVideo}
-              onClose={closeVideo}
+            video={selectedVideo}
+            onClose={closeVideo}
           />
 
         ) : (
 
           <>
 
-            <nav className="breadcrumb">
+            {/* Startseite mit Kategorien */}
 
-              <button onClick={() => navigateToPath('')}>
-                Medien
-              </button>
-
-              {pathParts.map((part, index) => {
-
-                const path = pathParts
-                  .slice(0, index + 1)
-                  .join('/')
-
-                return (
-                  <span key={path}>
-                    <span className="separator"> / </span>
-
-                    <button onClick={() => navigateToPath(path)}>
-                      {part}
-                    </button>
-                  </span>
-                )
-              })}
-
-            </nav>
-
-            <h2>
-              {pathParts.length > 0
-                ? pathParts[pathParts.length - 1]
-                : 'Alle Medien'}
-            </h2>
-
-            {loading && <p>Medien werden geladen...</p>}
-
-            {error && <p className="error">{error}</p>}
-
-            {!loading && !error && (
+            {currentPath === '' ? (
 
               <>
 
-                <div className="media-toolbar">
+                {loading && (
+                  <p>Medien werden geladen...</p>
+                )}
 
-                  <div className="media-count">
-                    {sortedItems.length} Einträge
-                  </div>
+                {error && (
+                  <p className="error">{error}</p>
+                )}
 
-                  <div className="sort-control">
+                {!loading && !error && (
 
-                    <label htmlFor="media-sort">
-                      Sortieren:
-                    </label>
+                  <HomePage
+                    items={items}
+                    searchTerm={searchTerm}
+                    onItemClick={handleItemClick}
+                  />
 
-                    <select
-                      id="media-sort"
-                      value={sortOption}
-                      onChange={(event) =>
-                        setSortOption(event.target.value as SortOption)
-                      }
-                    >
-                      <option value="name-asc">Name (A–Z)</option>
-                      <option value="name-desc">Name (Z–A)</option>
-                      <option value="size-asc">Größe (klein–groß)</option>
-                      <option value="size-desc">Größe (groß–klein)</option>
-                    </select>
+                )}
 
-                  </div>
+              </>
 
-                </div>
+            ) : (
 
-                <MediaGrid
-                  items={sortedItems}
-                  onItemClick={(item) => {
-                    if (item.directory) {
-                      openFolder(item)
-                    } else {
-                      playVideo(item)
-                    }
-                  }}
-                />
+              /* Normale Ordneransicht */
+
+              <>
+
+                {/* Breadcrumb */}
+
+                <nav className="breadcrumb">
+
+                  <button
+                    onClick={() => navigateToPath('')}
+                  >
+                    Medien
+                  </button>
+
+                  {pathParts.map((part, index) => {
+
+                    const path = pathParts
+                      .slice(0, index + 1)
+                      .join('/')
+
+                    return (
+
+                      <span key={path}>
+
+                        <span className="separator">
+                          {' / '}
+                        </span>
+
+                        <button
+                          onClick={() => navigateToPath(path)}
+                        >
+                          {part}
+                        </button>
+
+                      </span>
+
+                    )
+                  })}
+
+                </nav>
+
+                {/* Ordnerüberschrift */}
+
+                <h2>
+                  {pathParts[pathParts.length - 1]}
+                </h2>
+
+                {loading && (
+                  <p>Medien werden geladen...</p>
+                )}
+
+                {error && (
+                  <p className="error">{error}</p>
+                )}
+
+                {!loading && !error && (
+
+                  <>
+
+                    {/* Toolbar */}
+
+                    <div className="media-toolbar">
+
+                      <div className="media-count">
+
+                        {sortedItems.length} Einträge
+
+                      </div>
+
+                      <div className="sort-control">
+
+                        <label htmlFor="media-sort">
+                          Sortieren:
+                        </label>
+
+                        <select
+                          id="media-sort"
+                          value={sortOption}
+                          onChange={(event) =>
+                            setSortOption(
+                              event.target.value as SortOption
+                            )
+                          }
+                        >
+
+                          <option value="name-asc">
+                            Name (A–Z)
+                          </option>
+
+                          <option value="name-desc">
+                            Name (Z–A)
+                          </option>
+
+                          <option value="size-asc">
+                            Größe (klein–groß)
+                          </option>
+
+                          <option value="size-desc">
+                            Größe (groß–klein)
+                          </option>
+
+                        </select>
+
+                      </div>
+
+                    </div>
+
+                    {/* Medienübersicht */}
+
+                    <MediaGrid
+                      items={sortedItems}
+                      onItemClick={handleItemClick}
+                    />
+
+                  </>
+
+                )}
 
               </>
 
@@ -315,6 +431,7 @@ function App() {
       </main>
 
     </div>
+
   )
 }
 
