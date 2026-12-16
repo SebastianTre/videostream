@@ -1,5 +1,9 @@
 
+import { useState } from 'react'
+
 import type { MediaItem } from '../types/media'
+
+import { getThumbnailUrl } from '../services/mediaService'
 
 interface MediaCardProps {
   item: MediaItem
@@ -7,6 +11,8 @@ interface MediaCardProps {
 }
 
 function MediaCard({ item, onClick }: MediaCardProps) {
+
+  const [thumbnailFailed, setThumbnailFailed] = useState(false)
 
   return (
     <div
@@ -19,19 +25,37 @@ function MediaCard({ item, onClick }: MediaCardProps) {
       }`}>
 
         {item.directory ? (
+
           <div className="folder-placeholder">
             📁
           </div>
-        ) : (
-          <div className="video-placeholder">
-            <span>▶</span>
-          </div>
-        )}
 
-        {!item.directory && (
-          <div className="media-card-play">
-            ▶
-          </div>
+        ) : (
+
+          <>
+            {!thumbnailFailed ? (
+
+              <img
+                src={getThumbnailUrl(item.relativePath)}
+                alt={`Vorschaubild von ${item.name}`}
+                className="media-thumbnail"
+                loading="lazy"
+                onError={() => setThumbnailFailed(true)}
+              />
+
+            ) : (
+
+              <div className="video-placeholder">
+                <span>▶</span>
+              </div>
+
+            )}
+
+            <div className="media-card-play">
+              ▶
+            </div>
+          </>
+
         )}
 
       </div>

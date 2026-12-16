@@ -12,6 +12,10 @@ public class MediaProperties {
 
     private String ffprobePath;
 
+    private String ffmpegPath;
+
+    private Path thumbnailDirectory;
+
     public Path getRootPath() {
         return rootPath;
     }
@@ -26,5 +30,21 @@ public class MediaProperties {
 
     public void setFfprobePath(String ffprobePath) {
         this.ffprobePath = ffprobePath;
+    }
+
+    public String getFfmpegPath() {
+        return ffmpegPath;
+    }
+
+    public void setFfmpegPath(String ffmpegPath) {
+        this.ffmpegPath = ffmpegPath;
+    }
+
+    public Path getThumbnailDirectory() {
+        return thumbnailDirectory;
+    }
+
+    public void setThumbnailDirectory(Path thumbnailDirectory) {
+        this.thumbnailDirectory = thumbnailDirectory;
     }
 }

@@ -50,3 +50,14 @@ export async function getMediaMetadata(
 
   return response.json() as Promise<MediaMetadata>
 }
+
+
+export function getThumbnailUrl(
+  path: string
+): string {
+
+  const params = new URLSearchParams()
+  params.set('path', path)
+
+  return `/api/media/thumbnail?${params.toString()}`
+}
