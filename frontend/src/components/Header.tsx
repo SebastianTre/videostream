@@ -13,7 +13,7 @@ function Header({ searchTerm, onSearchChange }: HeaderProps) {
 
         <div className="header-logo">
           <span className="logo-icon">▶</span>
-          <span>VideoStream</span>
+          <span>Home Tube</span>
         </div>
 
         <div className="header-search">

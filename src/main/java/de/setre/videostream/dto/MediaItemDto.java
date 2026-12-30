@@ -4,6 +4,7 @@ public record MediaItemDto(
         String name,
         String relativePath,
         boolean directory,
-        long size
+        long size,
+        String coverUrl
 ) {
 }

@@ -12,7 +12,13 @@ interface MediaCardProps {
 
 function MediaCard({ item, onClick }: MediaCardProps) {
 
-  const [thumbnailFailed, setThumbnailFailed] = useState(false)
+  const [imageError, setImageError] = useState(false)
+
+  const imageUrl = item.directory
+    ? item.coverUrl
+    : getThumbnailUrl(item.relativePath)
+
+  const showImage = imageUrl !== null && !imageError
 
   return (
     <div
@@ -24,38 +30,38 @@ function MediaCard({ item, onClick }: MediaCardProps) {
         item.directory ? 'folder-image' : 'video-image'
       }`}>
 
-        {item.directory ? (
+        {showImage ? (
 
-          <div className="folder-placeholder">
-            📁
-          </div>
+          <img
+            className="media-card-cover"
+            src={imageUrl}
+            alt={item.name}
+            loading="lazy"
+            onError={() => setImageError(true)}
+          />
 
         ) : (
 
-          <>
-            {!thumbnailFailed ? (
+          item.directory ? (
 
-              <img
-                src={getThumbnailUrl(item.relativePath)}
-                alt={`Vorschaubild von ${item.name}`}
-                className="media-thumbnail"
-                loading="lazy"
-                onError={() => setThumbnailFailed(true)}
-              />
-
-            ) : (
-
-              <div className="video-placeholder">
-                <span>▶</span>
-              </div>
-
-            )}
-
-            <div className="media-card-play">
-              ▶
+            <div className="folder-placeholder">
+              📁
             </div>
-          </>
 
+          ) : (
+
+            <div className="video-placeholder">
+              <span>▶</span>
+            </div>
+
+          )
+
+        )}
+
+        {!item.directory && (
+          <div className="media-card-play">
+            ▶
+          </div>
         )}
 
       </div>

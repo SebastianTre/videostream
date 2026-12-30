@@ -61,3 +61,15 @@ export function getThumbnailUrl(
 
   return `/api/media/thumbnail?${params.toString()}`
 }
+
+
+export function getCoverUrl(
+  path: string
+): string {
+
+  const params = new URLSearchParams()
+  params.set('path', path)
+
+  return `/api/media/cover?${params.toString()}`
+}
+

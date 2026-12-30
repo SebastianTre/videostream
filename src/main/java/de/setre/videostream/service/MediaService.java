@@ -9,9 +9,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Set;
 import java.util.stream.Stream;
-
 import java.nio.file.LinkOption;
 
 @Service
@@ -85,11 +85,16 @@ public class MediaService {
                                 .toString()
                                 .replace("\\", "/");
 
+                        String coverUrl = isDirectory
+                                ? findCover(path, rootPath)
+                                : null;
+
                         return new MediaItemDto(
                                 path.getFileName().toString(),
                                 itemPath,
                                 isDirectory,
-                                size
+                                size,
+                                coverUrl
                         );
                     })
                     .sorted((a, b) -> {
@@ -170,4 +175,120 @@ public class MediaService {
             );
         }
     }
+
+
+
+    private static final List<String> COVER_FILENAMES = List.of(
+            "cover.jpg",
+            "cover.png",
+            "cover.webp",
+            "poster.jpg",
+            "poster.png",
+            "folder.jpg",
+            "folder.png"
+    );
+
+
+    private String findCover(Path directory, Path rootPath) {
+
+        for (String filename : COVER_FILENAMES) {
+
+            Path coverPath = directory.resolve(filename);
+
+            if (Files.isRegularFile(coverPath, LinkOption.NOFOLLOW_LINKS)) {
+
+                try {
+                    Path realRoot = rootPath.toRealPath();
+                    Path realCover = coverPath.toRealPath();
+
+                    if (!realCover.startsWith(realRoot)) {
+                        continue;
+                    }
+
+                    String relativePath = rootPath
+                            .relativize(directory)
+                            .toString()
+                            .replace("\\", "/");
+
+                    return "/api/media/cover?path=" +
+                            java.net.URLEncoder.encode(
+                                    relativePath,
+                                    java.nio.charset.StandardCharsets.UTF_8
+                            );
+
+                } catch (IOException e) {
+                    // Nächstes Cover prüfen
+                }
+            }
+        }
+
+        return null;
+    }
+
+
+    public Path getCoverPath(String relativePath) throws IOException {
+
+        Path rootPath = mediaProperties.getRootPath()
+                .toAbsolutePath()
+                .normalize();
+
+        Path directory = rootPath.resolve(
+                relativePath == null ? "" : relativePath
+        ).normalize();
+
+        // Zugriff außerhalb des Medienordners verhindern
+        if (!directory.startsWith(rootPath)) {
+            throw new IllegalArgumentException(
+                    "Ungültiger Medienpfad"
+            );
+        }
+
+        // Prüfen, ob das Verzeichnis existiert
+        if (!Files.exists(directory)) {
+            throw new java.nio.file.NoSuchFileException(
+                    directory.toString()
+            );
+        }
+
+        // Tatsächliche Verzeichnispfade überprüfen
+        Path realRoot = rootPath.toRealPath();
+        Path realDirectory = directory.toRealPath();
+
+        if (!realDirectory.startsWith(realRoot)) {
+            throw new IllegalArgumentException(
+                    "Zugriff außerhalb des Medienordners nicht erlaubt"
+            );
+        }
+
+        if (!Files.isDirectory(realDirectory)) {
+            throw new IllegalArgumentException(
+                    "Verzeichnis existiert nicht"
+            );
+        }
+
+        // Passendes Cover suchen
+        for (String filename : COVER_FILENAMES) {
+
+            Path coverPath = realDirectory.resolve(filename);
+
+            if (Files.isRegularFile(
+                    coverPath,
+                    LinkOption.NOFOLLOW_LINKS
+            )) {
+
+                Path realCover = coverPath.toRealPath();
+
+                if (!realCover.startsWith(realRoot)) {
+                    continue;
+                }
+
+                return realCover;
+            }
+        }
+
+        return null;
+    }
+
+
+
 }
