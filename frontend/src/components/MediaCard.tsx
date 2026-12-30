@@ -68,7 +68,10 @@ function MediaCard({ item, onClick }: MediaCardProps) {
 
       <div className="media-card-info">
 
-        <div className="media-card-title">
+        <div
+          className="media-card-title"
+          title={item.name}
+        >
           {item.name}
         </div>
 
